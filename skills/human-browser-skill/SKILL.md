@@ -5,14 +5,14 @@ license: MIT
 metadata:
   version: "1.1.0"
   category: "browser-automation"
-  mode: "instructions-first-optional-scripts"
+  mode: "instructions-only"
 ---
 
 # Human Browser Skill — Natural Browser Interaction (`v1.1`)
 
 Whenever you control **any visual browser**—whether it is the user's own logged-in Chrome/Edge/Firefox session or your own built-in internal browser—never execute rapid-fire, robotic, or perfectly uniform tool calls.
 
-This skill works out of the box as **pure Markdown instructions** (no extra browser, proxy, or MCP server required). Shell-capable agents may optionally use the bundled zero-dependency scripts in `scripts/` for log-normal timing and waypoint math.
+This skill is **100% pure Markdown instructions**—zero scripts, zero extra browsers, zero proxies, and zero MCP servers required.
 
 ## 1. Default Risk Mode & Auto-Escalation
 
@@ -78,13 +78,9 @@ Keep automated activity well within human volume. If asked to exceed these caps,
 
 **On stop:** Do **not** retry, refresh in a loop, or attempt to solve or bypass the challenge. Leave the tab untouched, report the exact URL and visible message to the user, and wait for manual takeover.
 
-## 8. Pre-Action Checklist & Optional Scripts
+## 8. Pre-Action Checklist
 
-Before every write or navigation call, verify: *(1) irregular pause elapsed, (2) target comfortably in view, (3) chunked/slow typing applied, (4) within session caps, (5) no friction/warnings visible.*
-
-- **Optional local math helpers (shell-capable agents only):**
-  - `python3 scripts/pace_helper.py delay --min 1.2 --max 3.8` (or `node scripts/pace_helper.mjs ...`)
-  - Subcommands: `delay`, `type-plan`, `mouse-path`, `scroll-plan` (all return clean JSON; zero external dependencies).
+Before every write or navigation call, verify: *(1) irregular decimal pause elapsed, (2) target comfortably in view, (3) chunked/slow typing applied, (4) within session caps, (5) no CAPTCHA, warning, or silent friction visible.*
 
 ## References
 
