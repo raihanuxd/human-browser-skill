@@ -1,42 +1,56 @@
-# Platform Pacing Profiles & Session Caps
+# Platform Pacing Profiles, Friction Signals & Anti-Patterns
 
-Load this reference when running multi-step workflows so pacing and volume match the sensitivity of the site.
+Load this reference when running multi-step browser workflows so pacing, warm-up, and session caps match the sensitivity of the target site.
 
-## 1. Social Media & Community Platforms
-*Applies to X/Twitter, LinkedIn, Instagram, Facebook, Reddit, TikTok, Discord, and forums.*
+## 1. Risk Tiers
 
-- **Page load pause:** `2.5–5.0s`
-- **Between actions:** `1.5–4.0s` (with an occasional `5.0–10.0s` reading pause)
-- **Typing:** Always chunk replies, comments, and DMs into `2–4 word` bursts with `0.5–1.3s` gaps. Pause `1.5–3.0s` before clicking **Post / Send**.
-- **Warm-up:** Spend `10–20s` scrolling the home feed or notifications naturally before navigating to a profile or composer.
-- **Conservative session caps:**
-  - Likes / reactions: max `10–15` per session, spaced `8–20s` apart
-  - Comments / replies: max `3–5` per session, spaced `45–120s` apart
-  - Direct messages / connection requests: max `3–5` per session, spaced `60–180s` apart
-  - Follows / unfollows: max `5–8` per session, spaced `20–45s` apart
-- **Hard stop rule:** Stop immediately on any verification modal, shadow-throttle notice, or "slow down" banner.
+### Tier A — `STRICT`
+*Applies to X/Twitter, LinkedIn, Instagram, Facebook, TikTok, Reddit, Threads, YouTube, Gmail/Outlook web, Amazon/eBay seller portals, Meta/Google Ads, and banking/fintech.*
 
-## 2. E-Commerce, Bookings & Interactive Forms
-*Applies to retail checkouts, travel sites, ticketing, portals, and multi-step applications.*
+- **Initial page load pause:** `2.5s – 5.5s`
+- **Micro-actions (clicks, hovers, menu opens):** `1.2s – 3.4s` (plus a `4.0s – 8.0s` reading spike every 4–6 actions)
+- **High-value writes (posts, comments, DMs, follows):** `30s – 140s` spacing
+- **Warm-up:** `15s – 30s` of passive feed/home browsing before write actions
+- **Typing cadence:** `65ms – 150ms` per character (or `1–4 word` chunked bursts with `0.35s – 0.95s` pauses)
+- **Tab limit:** `1` active workflow tab max
+- **Session caps:**
+  - Likes / reactions: `10–15` per session (`8s – 28s` apart)
+  - Follows / connection requests: `5–8` per session (`25s – 75s` apart)
+  - Comments / replies / DMs: `3–5` per session (`45s – 140s` apart)
+  - Posts / form submissions: pause `3.0s – 6.5s` to review before clicking Submit/Post
 
-- **Page load pause:** `1.5–3.5s`
-- **Between form fields:** `0.8–2.0s`
-- **Typing:** Chunk free-text fields (notes, messages, bios). Single-shot entry is fine for emails, phone numbers, postal codes, and coupon/order codes.
-- **Navigation:** Browse from category/search results into item pages rather than opening 10 product URLs in rapid succession.
-- **Hard stop rule:** Always pause and ask the user before final payment, booking confirmation, legal/terms acceptance, or CAPTCHA challenges.
+### Tier B — `MODERATE` *(Default)*
+*Applies to SaaS dashboards (Notion, WordPress/Elementor, HubSpot, Shopify admin), job boards, travel/booking sites, e-commerce browsing, forums, and Cloudflare-protected blogs.*
 
-## 3. Web Research & Content Reading
-*Applies to news sites, documentation, blogs, directories, and knowledge bases.*
+- **Initial page load pause:** `1.5s – 3.5s`
+- **Micro-actions:** `0.7s – 2.2s`
+- **Form submissions:** `5s – 15s` between multi-step submissions
+- **Warm-up:** Brief 1–2 scroll/read actions on the landing page before deep navigation
+- **Typing:** Chunk free-text fields (notes, messages, bios); single-shot entry is fine for emails, phone numbers, postal codes, and order/tracking IDs
+- **Hard stop rule:** Always pause for user confirmation before checkout, payment, booking confirmation, or legal terms
 
-- **Page load pause:** `1.5–3.0s`
-- **Scrolling:** Step through articles in `350–600px` scrolls with `0.6–1.8s` reading pauses.
-- **Tab hygiene:** Open pages sequentially rather than spawning bursts of tabs simultaneously.
-- **Hard stop rule:** If a site displays a Cloudflare/bot check or paywall prompt, stop and notify the user.
+### Tier C — `RELAXED`
+*Applies to `localhost`, user-owned staging servers, internal docs, and static reference sites.*
 
-## 4. Automated QA & Staging Environments
-*Applies to your own staging apps, localhost, or authorized test environments.*
+- **Initial page load pause:** `0.4s – 1.2s`
+- **Between actions:** `0.4s – 1.0s`
+- **Typing:** Normal input unless specifically testing debounced search fields or form validation
+- **Goal:** Avoid race conditions with async UI animations, hydration, and debounced handlers while keeping QA runs fast and predictable
 
-- **Page load pause:** `0.8–1.5s`
-- **Between actions:** `0.4–1.0s`
-- **Typing:** Chunked typing optional unless specifically testing debounced search inputs or form validation states.
-- **Goal:** Prevent race conditions with async UI animations, hydration, and debounced handlers while keeping test runs predictable.
+## 2. Anti-Bot & Friction Signals Table
+
+When running Step 5 (**CHECK HEALTH**) of the action loop, treat any of these as a hard stop:
+
+| Signal Category | What It Looks Like | Required Action |
+| --- | --- | --- |
+| **Challenge Walls** | reCAPTCHA, hCaptcha, Arkose puzzle, Cloudflare Turnstile, "Verify you are human" | Stop immediately; hand tab to user |
+| **Account Friction** | Unexpected 2FA/OTP prompt, forced sign-out, "suspicious activity" modal | Stop immediately; do not re-enter credentials in a loop |
+| **Rate Limits** | HTTP `429` / `403`, "Try again later", "Action blocked", "Slow down" toast | Stop immediately; report exact message and wait |
+| **Silent Shadow-Friction** | Infinite loading spinner, buttons silently ignoring clicks, silent redirect to `/login` | Stop after 1 observation; do not keep clicking—alert user |
+
+## 3. Four High-Risk Anti-Patterns to Avoid
+
+1. **The Deep-Link Sniper:** Opening a fresh session and jumping straight to `/compose`, `/messages/new`, or `/checkout` with zero prior navigation or reading time.
+2. **The Metronome Loop:** Repeating identical round waits (`sleep(2)`, `sleep(2)`, `sleep(2)`) and executing the exact same 3-click sequence dozens of times in a row.
+3. **The Instant Essay:** Injecting a 300-character comment or DM into a social input box in a single `5ms` call and hitting Submit `50ms` later.
+4. **The Stubborn Retrier:** Hitting a rate-limit banner, CAPTCHA, or stuck spinner and retrying the same click or refreshing the page in a tight loop.
