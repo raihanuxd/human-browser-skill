@@ -27,7 +27,7 @@ AI browser agents move at machine speed: instant clicks, instant text dumps, zer
 - **Anti-Quantization Timing:** Replaces repetitive round waits (`1s`, `2s`) with irregular decimal delays and periodic `3.5s – 7.8s` reading spikes every 4–6 actions.
 - **Three Risk Tiers (`STRICT` / `MODERATE` / `RELAXED`):** Auto-escalates to `STRICT` on social media, checkouts, ad managers, email/messaging, banking, and Cloudflare/Turnstile sites.
 - **Silent Shadow-Friction Detection:** Stops immediately not only on CAPTCHAs and `429` banners, but also on infinite spinners, unresponsive buttons, and silent redirects to `/login`.
-- **Optional Zero-Dependency Math Helpers:** Bundled `pace_helper.py` (Python 3 stdlib) and `pace_helper.mjs` (Node 18+ stdlib) for shell-capable agents that want real log-normal delays and cubic Bézier cursor waypoints—completely optional if you prefer pure Markdown.
+- **100% Pure Markdown (`instructions-only`):** Zero executable code to audit, zero dependencies, and instant compatibility with security-reviewed skill directories.
 
 ---
 
@@ -49,7 +49,7 @@ Most "anti-bot" workarounds ask you to install patched browsers, manage CDP port
 | Instant `scrollTo` jumps | Yes | `2–4` uneven wheel chunks (`140–420px`) with occasional settle-back |
 | High-volume bursts (likes, DMs, submits) | Yes | Tiered session caps via `references/platform-profiles.md` |
 | CAPTCHA / 2FA / silent-friction loops | Yes | Hard circuit breaker + immediate handoff to the human |
-| Low-level pointer curve inside a single native `click()` | Partial | Coordinate agents can use `scripts/pace_helper.*`; selector-only clicks depend on host driver |
+| Low-level pointer curve inside a single native `click()` | Partial | Coordinate agents route through offset waypoints; selector-only clicks depend on host driver |
 
 ---
 
@@ -69,12 +69,9 @@ human-browser-skill/
 └── skills/
     └── human-browser-skill/
         ├── SKILL.md                           # Core skill instructions (v1.1.0)
-        ├── references/
-        │   ├── platform-profiles.md           # STRICT/MODERATE/RELAXED tiers, friction table & anti-patterns
-        │   └── closed-agent-prompt.md         # Copy-paste version for hosted/closed agents
-        └── scripts/                           # Optional zero-dependency math helpers (shell agents)
-            ├── pace_helper.py                 # Python 3 standard library only
-            └── pace_helper.mjs                # Node.js 18+ standard library only
+        └── references/
+            ├── platform-profiles.md           # STRICT/MODERATE/RELAXED tiers, friction table & anti-patterns
+            └── closed-agent-prompt.md         # Copy-paste version for hosted/closed agents
 ```
 
 ---
@@ -96,7 +93,7 @@ npx skills add raihanuxd/human-browser-skill --skill human-browser-skill
 | Agent / Tool | Where to Put `skills/human-browser-skill/` | Notes |
 | --- | --- | --- |
 | **Antigravity IDE** | `.agents/skills/human-browser-skill/` *(project)*<br>`~/.gemini/config/skills/human-browser-skill/` *(global)* | Auto-loads `SKILL.md`; works in Manager View for browser-focused agent roles |
-| **Hermes Agent** | `~/.hermes/skills/human-browser-skill/` | Standard `SKILL.md` + `references/` + optional `scripts/` layout |
+| **Hermes Agent** | `~/.hermes/skills/human-browser-skill/` | Standard `SKILL.md` + `references/` layout |
 | **OpenClaw** | Copy `skills/human-browser-skill/` into your OpenClaw skills directory | Auto-discovers YAML frontmatter trigger |
 | **OpenBot** | Add `skills/human-browser-skill/` to your OpenBot skills directory and approve it in your skills list | Applies to both attached and built-in browser sessions |
 | **Rakazo** | Drop `skills/human-browser-skill/` into your Rakazo skills folder (or include `SKILL.md` in agent instructions) | Pure markdown works with zero runtime dependencies |
@@ -115,28 +112,6 @@ Hosted agents that do not load local `SKILL.md` folders yet can use the ready-to
 - **Grok:** Paste `closed-agent-prompt.md` into **Custom Instructions** or your **Grok Agent / Project Instructions**.
 - **ChatGPT (Operator / Agent Mode):** Add `closed-agent-prompt.md` to **Custom Instructions** or a dedicated **Project**.
 - **Claude.ai (Computer Use / Projects):** Upload `SKILL.md` to **Project Knowledge** or paste `closed-agent-prompt.md` into **Project Instructions**.
-
----
-
-## Optional Helper Scripts (`scripts/`)
-
-Agents with shell access can optionally call `pace_helper.py` (Python 3) or `pace_helper.mjs` (Node 18+) for real log-normal timing, typing burst plans, cubic Bézier cursor waypoints, and uneven scroll steps—with **zero `pip` or `npm` installs**:
-
-```bash
-# Sample a log-normal wait (seconds)
-python3 skills/human-browser-skill/scripts/pace_helper.py delay --min 1.4 --max 3.8
-
-# Split prose into 1–4 word typing bursts with sentence pauses
-python3 skills/human-browser-skill/scripts/pace_helper.py type-plan "Great post! Curious how you tested this on mobile?"
-
-# Generate cubic Bezier mouse waypoints from (120, 200) to (640, 480)
-node skills/human-browser-skill/scripts/pace_helper.mjs mouse-path 120 200 640 480 --steps 10
-
-# Split a 900px scroll into uneven wheel chunks (with optional settle-back)
-node skills/human-browser-skill/scripts/pace_helper.mjs scroll-plan 900
-```
-
-*(If your agent doesn't have shell access, skip `scripts/` completely—`SKILL.md` works standalone.)*
 
 ---
 
