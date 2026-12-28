@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="Human Browser Skill — Give any visual browser agent a human rhythm" width="100%" />
+</p>
+
 # Human Browser Skill (`human-browser-skill`)
 
 > **Give any visual browser agent human-like pacing—zero-dependency `SKILL.md` for natural timing, chunked typing, organic scrolling, and safe human handoff.**
@@ -14,6 +18,10 @@ AI browser agents move at machine speed: instant clicks, instant text dumps, zer
 ---
 
 ## What's New in `v1.1`
+
+<p align="center">
+  <img src="assets/workflow-diagram.jpg" alt="The 5-Step Human Action Loop" width="100%" />
+</p>
 
 - **Mandatory 5-Step Action Loop:** `OBSERVE → APPROACH → ACT → SETTLE → CHECK HEALTH` prevents LLM momentum from skipping passive timing advice.
 - **Anti-Quantization Timing:** Replaces repetitive round waits (`1s`, `2s`) with irregular decimal delays and periodic `3.5s – 7.8s` reading spikes every 4–6 actions.
@@ -55,6 +63,9 @@ human-browser-skill/
 ├── README.md
 ├── LICENSE
 ├── CONTRIBUTING.md
+├── assets/
+│   ├── banner.jpg                             # Repository hero banner
+│   └── workflow-diagram.jpg                   # 5-Step Human Action Loop visual
 └── skills/
     └── human-browser-skill/
         ├── SKILL.md                           # Core skill instructions (v1.1.0)
