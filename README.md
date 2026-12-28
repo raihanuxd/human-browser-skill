@@ -7,27 +7,30 @@
 > **Give any visual browser agent human-like pacing—zero-dependency `SKILL.md` for natural timing, chunked typing, organic scrolling, and safe human handoff.**
 
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-SKILL.md%20Spec-blue)](https://agentskills.io/specification)
-[![Version](https://img.shields.io/badge/Version-1.1.0-informational)](#whats-new-in-v11)
+[![Version](https://img.shields.io/badge/Version-1.2.0-informational)](#whats-new-in-v12)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/Dependencies-Zero-brightgreen)](#why-a-pure-skill)
 
 AI browser agents move at machine speed: instant clicks, instant text dumps, zero reading pauses, and back-to-back loops. Whether an agent is controlling **your own logged-in browser** or its **built-in internal browser**, that robotic cadence triggers CAPTCHAs, rate-limit warnings, and account restrictions—especially on social platforms.
 
-**Human Browser Skill** is a lightweight, zero-dependency Agent Skill (`SKILL.md`) that enforces a disciplined 5-step human interaction loop, irregular decimal timing, capability-adaptive typing/scrolling, tiered session caps, and immediate human handoff whenever a CAPTCHA or silent friction signal appears.
+**Human Browser Skill** is a lightweight, zero-dependency Agent Skill (`SKILL.md`) that enforces a disciplined macro-action 5-step human loop, capability-adaptive timing, self-checked chunked typing, tiered session caps, and immediate human handoff whenever a CAPTCHA or verified friction signal appears.
 
 ---
 
-## What's New in `v1.1`
+## What's New in `v1.2`
 
 <p align="center">
   <img src="assets/workflow-diagram.jpg" alt="The 5-Step Human Action Loop" width="100%" />
 </p>
 
-- **Mandatory 5-Step Action Loop:** `OBSERVE → APPROACH → ACT → SETTLE → CHECK HEALTH` prevents LLM momentum from skipping passive timing advice.
-- **Anti-Quantization Timing:** Replaces repetitive round waits (`1s`, `2s`) with irregular decimal delays and periodic `3.5s – 7.8s` reading spikes every 4–6 actions.
-- **Three Risk Tiers (`STRICT` / `MODERATE` / `RELAXED`):** Auto-escalates to `STRICT` on social media, checkouts, ad managers, email/messaging, banking, and Cloudflare/Turnstile sites.
-- **Silent Shadow-Friction Detection:** Stops immediately not only on CAPTCHAs and `429` banners, but also on infinite spinners, unresponsive buttons, and silent redirects to `/login`.
-- **100% Pure Markdown (`instructions-only`):** Zero executable code to audit, zero dependencies, and instant compatibility with security-reviewed skill directories.
+Refined from live multi-site browser testing:
+- **Capability-Adaptive Timing:** Handles hosts that lack wall-clock `sleep(ms)` or exit `wait` immediately when `document.readyState === 'complete'`—no dead wait loops.
+- **Scoped 5-Step Loop:** Applies the full `OBSERVE → APPROACH → ACT → SETTLE → CHECK HEALTH` cycle to macro-actions and writes, while using lightweight pacing for consecutive fields inside an already-loaded form (eliminating step bloat).
+- **`STRICT (Read-Only)` vs. `STRICT (Write)`:** Read-only browsing on social/email/shopping sites uses `MODERATE` pacing without forcing a 15–30s warm-up.
+- **Smarter Friction Thresholds:** Waits `8–12s` (or `2–3` DOM checks) before flagging an SPA spinner as stuck, and checks once for overlays/disabled states before flagging an unresponsive button.
+- **Chunked Typing Self-Check & Exemptions:** Verifies text appended after chunk 2 (falling back cleanly on `clear=True` / React controlled inputs), exempts live-autocomplete search boxes, and drops counterproductive multi-turn LLM coordinate waypoints.
+- **Unified Numbers & Restored Closed-Agent Guardrails:** Zero range contradictions across files, plus `RELAXED` mode and mandatory payment/account-change confirmation rules restored in `closed-agent-prompt.md`.
+- **100% Pure Markdown (`instructions-only`):** Zero executable code to audit, zero dependencies, and ready for security-reviewed skill directories.
 
 ---
 
@@ -37,19 +40,20 @@ Most "anti-bot" workarounds ask you to install patched browsers, manage CDP port
 
 - **Works on any browser:** Applies equally to your personal Chrome/Edge/Firefox session and an agent's built-in internal browser.
 - **Zero setup overhead:** No Docker containers, no browser swaps, no MCP daemons—just drop in `SKILL.md` (or paste the compact prompt for closed agents).
-- **Safe by design:** Built around respectful pacing, volume discipline, and **immediate human handoff** on CAPTCHAs, 2FA, or rate limits—never retry loops or bypass hacks.
+- **Safe by design:** Built around respectful pacing, volume discipline, mandatory confirmation before payments or account changes, and **immediate human handoff** on CAPTCHAs, 2FA, or rate limits—never retry loops or bypass hacks.
 
 ### What a Pure `SKILL.md` Controls (and What It Doesn't)
 
-| Signal | Handled by `human-browser-skill`? | How |
+| Signal | Handled by `human-browser-skill`? | Notes |
 | --- | :---: | --- |
-| Inter-action speed & reading pauses | Yes | 5-step loop with irregular decimal waits + reading spikes every 4–6 actions |
-| Instant wall-of-text typing dumps | Yes | Native slow typing (`55–140ms`) or chunked `1–4 word` bursts |
-| Teleporting straight to deep action URLs | Yes | Mandatory `10–25s` session warm-up and visible UI navigation |
-| Instant `scrollTo` jumps | Yes | `2–4` uneven wheel chunks (`140–420px`) with occasional settle-back |
+| Inter-action speed & reading pauses | Depends on host wait primitive | Uses irregular decimals when `sleep(ms)` exists; falls back to varied integers or DOM-paced single steps when `wait` exits early on loaded pages |
+| Instant wall-of-text typing dumps | Yes | Native slow typing (`60–145ms/char`) or `1–4 word` bursts with chunk-2 append self-check (live-autocomplete boxes exempted) |
+| Teleporting straight to deep action URLs | Yes | Mandatory `15–30s` warm-up on `STRICT (Write)` tasks and visible UI navigation |
+| Instant `scrollTo` jumps | Yes | `2–4` uneven wheel chunks (`140–420px` or smallest available host scroll steps) |
 | High-volume bursts (likes, DMs, submits) | Yes | Tiered session caps via `references/platform-profiles.md` |
-| CAPTCHA / 2FA / silent-friction loops | Yes | Hard circuit breaker + immediate handoff to the human |
-| Low-level pointer curve inside a single native `click()` | Partial | Coordinate agents route through offset waypoints; selector-only clicks depend on host driver |
+| CAPTCHA / 2FA / verified friction loops | Yes | Hard circuit breaker + immediate handoff to the human (with SPA spinner thresholds to prevent false aborts) |
+| Low-level pointer curve inside a single native `click()` | Partial | Aims inside inner 60% of bounding boxes; single-call curved paths depend on host driver |
+| Browser fingerprint, datacenter IP, WebDriver flags & Bot User-Agent / Web Bot Auth headers | No | Controlled by your host browser/network—human pacing cannot override explicit bot headers or datacenter IP blocks |
 
 ---
 
@@ -68,9 +72,9 @@ human-browser-skill/
 │   └── workflow-diagram.jpg                   # 5-Step Human Action Loop visual
 └── skills/
     └── human-browser-skill/
-        ├── SKILL.md                           # Core skill instructions (v1.1.0)
+        ├── SKILL.md                           # Core skill instructions (v1.2.0)
         └── references/
-            ├── platform-profiles.md           # STRICT/MODERATE/RELAXED tiers, friction table & anti-patterns
+            ├── platform-profiles.md           # STRICT/MODERATE/RELAXED tiers, friction thresholds & anti-patterns
             └── closed-agent-prompt.md         # Copy-paste version for hosted/closed agents
 ```
 
@@ -86,29 +90,24 @@ Works across **Antigravity, Claude Code, Cursor, OpenAI Codex, VS Code / GitHub 
 npx skills add raihanuxd/human-browser-skill --skill human-browser-skill
 ```
 
-### Option 2: Manual Install by Agent
+### Option 2: Manual Install (Open-Source & Local Agents)
 
-#### Open-Source Visual Browser & Coding Agents
+Copy the `skills/human-browser-skill/` folder into your agent's skills directory:
 
-| Agent / Tool | Where to Put `skills/human-browser-skill/` | Notes |
+| Agent / Ecosystem | Verified Skills Directory | Notes |
 | --- | --- | --- |
-| **Antigravity IDE** | `.agents/skills/human-browser-skill/` *(project)*<br>`~/.gemini/config/skills/human-browser-skill/` *(global)* | Auto-loads `SKILL.md`; works in Manager View for browser-focused agent roles |
+| **Universal (`agentskills.io` / Codex / Antigravity / Cursor)** | `.agents/skills/human-browser-skill/` *(project)*<br>`~/.agents/skills/human-browser-skill/` *(global)* | Vendor-neutral path recognized across modern `SKILL.md` runners |
+| **Claude Code** | `.claude/skills/human-browser-skill/` *(project)*<br>`~/.claude/skills/human-browser-skill/` *(global)* | Invocable via `/human-browser-skill` or auto-triggered |
+| **Cursor** | `.cursor/skills/human-browser-skill/` *(project)*<br>`~/.cursor/skills/human-browser-skill/` *(global)* | Also recognizes `.agents/skills/` |
+| **VS Code / GitHub Copilot** | `.github/skills/human-browser-skill/` *(project)*<br>`~/.copilot/skills/human-browser-skill/` *(global)* | Tracked with your repo in `.github/skills/` |
 | **Hermes Agent** | `~/.hermes/skills/human-browser-skill/` | Standard `SKILL.md` + `references/` layout |
-| **OpenClaw** | Copy `skills/human-browser-skill/` into your OpenClaw skills directory | Auto-discovers YAML frontmatter trigger |
-| **OpenBot** | Add `skills/human-browser-skill/` to your OpenBot skills directory and approve it in your skills list | Applies to both attached and built-in browser sessions |
-| **Rakazo** | Drop `skills/human-browser-skill/` into your Rakazo skills folder (or include `SKILL.md` in agent instructions) | Pure markdown works with zero runtime dependencies |
-| **OpenManus** | Append `SKILL.md` rules to your browser agent prompt (`app/prompt/`) or load alongside Browser Use | Works with both local Chrome and Browser Use cloud sessions |
-| **Browser Use** | Pass `skills/human-browser-skill/references/closed-agent-prompt.md` into `extend_system_message` | Works out of the box with `Agent(..., extend_system_message=...)` |
-| **Claude Code** | `.claude/skills/human-browser-skill/` *(project)*<br>`~/.claude/skills/human-browser-skill/` *(global)* | Invocable manually via `/human-browser-skill` or auto-triggered |
-| **Cursor** | `.cursor/skills/human-browser-skill/` or `.agents/skills/human-browser-skill/` | Supported across project and global `~/.cursor/skills/` |
-| **OpenAI Codex** | `.agents/skills/human-browser-skill/` *(project)*<br>`~/.agents/skills/human-browser-skill/` *(global)* | Vendor-neutral path shared with other agents |
-| **VS Code / GitHub Copilot** | `.github/skills/human-browser-skill/` *(project)*<br>`~/.copilot/skills/human-browser-skill/` *(global)* | Automatically tracked with your repo in `.github/skills/` |
+| **Other Open-Source Visual Agents (OpenBot, Rakazo, OpenClaw, OpenManus, Browser Use)** | Drop `skills/human-browser-skill/` into your agent's configured skills folder—or pass `references/closed-agent-prompt.md` into its system prompt (e.g., `extend_system_message` in Browser Use) | Check your runner's docs for its current skills path; zero runtime plugins required |
 
-#### Closed & Hosted AI Agents
+### Option 3: Closed & Hosted AI Agents
 
-Hosted agents that do not load local `SKILL.md` folders yet can use the ready-to-paste version in [`skills/human-browser-skill/references/closed-agent-prompt.md`](skills/human-browser-skill/references/closed-agent-prompt.md):
+Hosted agents that do not load local `SKILL.md` folders yet can use the ready-to-paste prompt in [`skills/human-browser-skill/references/closed-agent-prompt.md`](skills/human-browser-skill/references/closed-agent-prompt.md):
 
-- **Meta Muse (Muse AI):** Paste or attach `SKILL.md` (or `closed-agent-prompt.md`) directly into chat and tell Muse: *"Follow this skill for all browser tasks and remember it for future sessions."* (If using **Muse Code**, install via `npx skills add`.)
+- **Meta Muse (Muse AI):** Paste or attach `SKILL.md` (or `closed-agent-prompt.md`) into chat and tell Muse: *"Follow this skill for all browser tasks and remember it for future sessions."* (For **Muse Code**, use `npx skills add`.)
 - **Grok:** Paste `closed-agent-prompt.md` into **Custom Instructions** or your **Grok Agent / Project Instructions**.
 - **ChatGPT (Operator / Agent Mode):** Add `closed-agent-prompt.md` to **Custom Instructions** or a dedicated **Project**.
 - **Claude.ai (Computer Use / Projects):** Upload `SKILL.md` to **Project Knowledge** or paste `closed-agent-prompt.md` into **Project Instructions**.
@@ -127,7 +126,7 @@ Once installed, the skill activates automatically on browser tasks, or you can i
 
 ## Responsible Use
 
-This skill is designed to make legitimate personal workflows, accessibility automation, and QA testing smoother and less disruptive to websites. It does **not** bypass CAPTCHAs, defeat security controls, or override platform Terms of Service. Always respect platform rate limits and account rules.
+This skill is designed to make legitimate personal workflows, accessibility automation, and QA testing smoother and less disruptive to websites. It does **not** bypass CAPTCHAs, spoof fingerprints, defeat security controls, or override platform Terms of Service. Always respect platform rate limits and account rules.
 
 ---
 
