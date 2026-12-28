@@ -1,88 +1,82 @@
 ---
 name: human-browser-skill
-description: Enforce human-like pacing, a 5-step action loop, anti-quantization timing, capability-adaptive chunked typing, organic scrolling, warm-up navigation, tiered session caps, and immediate human handoff on CAPTCHAs or silent friction whenever controlling any visual browser (the user's browser or the agent's built-in internal browser). Use whenever an AI agent automates web tasks, browses logged-in accounts, interacts with social media, fills forms, or runs UI workflows. Do NOT use for headless API calls, pure CLI/terminal coding, static file edits, or tasks with no browser interaction.
+description: Enforce human-like pacing, a macro-action 5-step loop, capability-adaptive timing, self-checked chunked typing, organic scrolling, warm-up navigation, tiered session caps, and immediate human handoff on CAPTCHAs or verified friction whenever controlling any visual browser (the user's browser or the agent's built-in internal browser). Use whenever an AI agent automates web tasks, browses logged-in accounts, interacts with social media, fills forms, or runs UI workflows. Do NOT use for headless API calls, pure CLI/terminal coding, static file edits, or tasks with no browser interaction.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   category: "browser-automation"
   mode: "instructions-only"
 ---
 
-# Human Browser Skill — Natural Browser Interaction (`v1.1`)
+# Human Browser Skill — Natural Browser Interaction (`v1.2`)
 
 Whenever you control **any visual browser**—whether it is the user's own logged-in Chrome/Edge/Firefox session or your own built-in internal browser—never execute rapid-fire, robotic, or perfectly uniform tool calls.
 
-This skill is **100% pure Markdown instructions**—zero scripts, zero extra browsers, zero proxies, and zero MCP servers required.
+This skill is **100% pure Markdown instructions**—zero scripts, zero extra browsers, zero proxies, and zero MCP servers required. The timing numbers below are **`MODERATE` defaults**; **load `references/platform-profiles.md` before starting any `STRICT (Write)` or multi-step workflow** to apply tier overrides.
 
-## 1. Default Risk Mode & Auto-Escalation
+## 1. Risk Modes & Auto-Escalation
 
-Start every session in **`MODERATE`** mode. Automatically escalate to **`STRICT`** mode whenever working on:
-- Social media & community platforms (X, LinkedIn, Instagram, Facebook, TikTok, Reddit, Threads, YouTube)
-- E-commerce checkouts, seller portals, ad managers, email/messaging apps, or banking/fintech
-- Any site protected by Cloudflare, Turnstile, DataDome, or Arkose
+Default to **`MODERATE`** mode. Select the matching tier based on site sensitivity **and** whether you are reading or writing:
 
-Use **`RELAXED`** mode only on `localhost`, user-owned staging apps, or static documentation. See `references/platform-profiles.md` for full tier tables.
+- **`RELAXED`:** `localhost`, user-owned staging apps, internal docs, or static reference sites.
+- **`MODERATE` *(Default)*:** General web browsing, SaaS dashboards, forms, travel/e-commerce browsing, **and `STRICT (Read-Only)` tasks** (reading posts, checking order status, or viewing an inbox on protected sites—no mandatory warm-up penalty).
+- **`STRICT (Write / Engagement)`:** Posting, commenting, liking, following, DMs, checkout, ad managers, or account changes on social media, email/messaging apps, seller portals, banking, or Cloudflare/Turnstile/DataDome-protected sites.
 
-## 2. Mandatory 5-Step Action Loop
+## 2. Scoped 5-Step Loop (Macro-Actions vs. Micro-Inputs)
 
-Execute **every** meaningful browser interaction through this five-stage cycle so momentum never causes back-to-back robotic bursts:
+Run the full 5-step cycle on **macro-actions** (page navigations, modal opens, search submits) and **high-value writes** (Post, Send, Submit, Follow, Like, DM, Checkout):
 
-1. **OBSERVE:** Wait for the page or modal to render, then pause `1.4s – 3.8s` (or `2.5s – 6.2s` on dense feeds, articles, or dashboards) before acting.
-2. **APPROACH:** Bring off-screen targets smoothly into the middle third of the viewport in uneven scroll steps; hover `0.15s – 0.45s` when supported.
-3. **ACT:** Click, select, or type using the capability-adaptive input rules below.
-4. **SETTLE:** Pause `0.65s – 2.15s` after every action before evaluating the next step.
-5. **CHECK HEALTH:** Scan for CAPTCHAs, verification banners, rate-limit toasts, or silent shadow-friction (stuck spinners, unresponsive buttons, silent redirects to `/login`).
+1. **OBSERVE:** Wait for render, then pause `1.5–3.5s` (`MODERATE`) or `2.5–5.5s` (`STRICT Write`) before acting.
+2. **APPROACH:** Scroll off-screen targets into the middle third of the viewport in uneven steps; hover `0.15–0.45s` when supported.
+3. **ACT:** Execute the click, selection, or typing using the adaptive input rules below.
+4. **SETTLE:** Pause `0.7–2.2s` (`MODERATE`) or `1.2–3.4s` (`STRICT Write`) after the action.
+5. **CHECK HEALTH:** Scan for CAPTCHAs, verification banners, rate-limit toasts, or verified friction.
 
-## 3. Anti-Quantization Timing & Reading Spikes
+**Adjacent micro-inputs** (radio buttons, checkboxes, consecutive fields inside an already-loaded form) do **not** require a full 5-step cycle per control—use brief, varied pauses (`0.5–1.5s`) between consecutive fields and save the full loop for opening and submitting the form.
 
-- **Use irregular decimals:** Never repeat identical round waits (`1s`, `2s`, `3s`). Vary waits with uneven decimals (e.g., `1.37s`, `2.84s`, `0.79s`, `3.42s`) and never use the same duration twice in a row.
-- **Insert reading spikes:** Every `4–6` actions, add a longer natural reading/thinking pause of `3.5s – 7.8s`.
-- **Review before high-value submits:** Pause `3.0s – 6.5s` before clicking **Post**, **Send**, **Submit**, or saving account changes.
+## 3. Capability-Adaptive Timing
+
+Adapt to what your host browser's wait primitive actually supports—never burn steps on dead wait calls:
+
+- **Wall-clock `sleep(ms)` / `wait(s)` available:** Use irregular decimal waits (e.g., `1.37s`, `2.84s`, `0.83s`); never repeat the same duration twice in a row. Add a `3.5–7.5s` reading spike every `4–6` actions, and pause `3.0–6.0s` before high-value submits.
+- **Integer-only waits:** Use varied integers (e.g., `1s`, `3s`, `2s`) interleaved with light read/scroll actions.
+- **No wall-clock sleep (or `wait` returns in `0.00s` once `document.readyState === 'complete'`):** Do not loop dead `wait` calls or pretend you waited—pace naturally via sequential single-step actions, DOM-state observation, and incremental scrolling.
 
 ## 4. Capability-Adaptive Input Rules
 
-Adapt to whatever primitives your host browser exposes—never hallucinate unsupported parameters:
-
-- **Typing:**
-  - Focus the field and pause `0.25s – 0.60s` before typing.
-  - If your tool supports a per-keystroke delay (`slowly=True` / `delay_ms`), set a randomized `55ms – 140ms` cadence.
-  - Otherwise, for messages, comments, or posts longer than `15` characters, chunk text into **1–4 word bursts** (~`8–22` chars per call) with `0.28s – 0.85s` pauses between bursts, and `0.95s – 2.30s` after `.`, `?`, `!` or before pressing Enter/Submit (when the tool appends without clearing).
+- **Typing (with append self-check & autocomplete exemption):**
+  - Focus the field and pause briefly (`0.25–0.60s`) before typing.
+  - **Never chunk live-autocomplete / typeahead search boxes** (chunking fires rapid search API bursts); type or submit them normally.
+  - If your tool supports native slow typing (`slowly=True` / `delay_ms`), use randomized `60–145ms/char`.
+  - Otherwise, for free-text prose over `15` chars (posts, comments, DMs), type in **1–4 word bursts** (`0.3–0.9s` between bursts; `1.0–2.2s` after `.`, `?`, `!`). **Self-check after chunk 2:** verify text appended cleanly; if chunk 2 replaced chunk 1 or lost focus (e.g., `clear=True` or React controlled inputs), immediately switch to single-shot typing for the rest of the session—never retry-loop.
   - Single-shot paste is fine for URLs, email addresses, passwords, 2FA/order codes, and code snippets.
 - **Clicking & Cursor:**
-  - **Selector-based tools:** Scroll the target into the middle third of the viewport and hover `0.15s – 0.45s` before clicking when supported.
-  - **Coordinate-based tools:** Aim inside the **inner 60%** of the element's bounding box (never exact geometric center), route moves longer than `120px` through `1–2` slightly offset waypoints, and pause `0.10s – 0.35s` before clicking.
+  - **Selector-based tools:** Scroll target into the middle third and hover `0.15–0.45s` before clicking when supported.
+  - **Coordinate-based tools:** Aim inside the **inner 60%** of the element's bounding box (never exact pixel center). **Do not** split moves into multi-turn LLM waypoints (extra round-trips create unnatural multi-second freezes); use offset waypoints **only** if your host tool accepts a queued coordinate path in a single call.
 - **Scrolling:**
-  - Scroll in **2–4 uneven wheel chunks** (`140px – 420px`) separated by `0.18s – 0.65s`. Occasionally overscroll slightly and nudge back `60px – 140px` so the target rests naturally in view.
+  - Scroll in **2–4 uneven chunks** (`140–420px`, or your browser's smallest non-uniform scroll steps) with brief pauses. Occasionally overscroll slightly and nudge back using your browser's smallest available upward step.
 
-## 5. Browser-Context Rules & Warm-Up
+## 5. Browser-Context, Tab Hygiene & Safety Guardrails
 
-- **User's logged-in browser:** Keep to a single active tab for the workflow, respect `STRICT` caps, and never modify passwords, email, billing, or privacy settings without explicit confirmation.
-- **Agent's internal/built-in browser:** Wait `2.5s – 5.0s` on initial page loads, reuse persistent browser profiles whenever supported, and **never cold deep-link** straight to high-value action URLs (`/compose`, `/messages/new`, `/checkout`).
-- **Session warm-up & rhythm variation:** Land on a natural entry page (home/feed/dashboard) and spend `10s – 25s` doing 1–2 passive reading/scrolling actions before write actions. Never repeat the exact same click sequence more than `3` times identically.
+- **Tab hygiene:** Avoid parallel multi-tab scraping or concurrent tab loops. Single site-triggered child tabs/popups (e.g., OAuth login, `target="_blank"` articles, payment verification) are fine—finish and close them before returning to the main tab.
+- **Warm-up (`STRICT Write` only):** Spend `15–30s` doing passive feed/home browsing before write actions; never cold deep-link straight to `/compose`, `/messages/new`, or `/checkout`. Never repeat the exact same click loop more than `3` times identically.
+- **User confirmation guardrails:** Never modify passwords, email, billing, or privacy settings without explicit confirmation. Always pause for explicit user confirmation before final checkout, payment, booking confirmation, or accepting legal terms.
+- **Session caps (`STRICT Write` defaults):** Likes `10–15` (`8–28s` apart), Follows `5–8` (`25–75s` apart), Comments/DMs `3–5` (`45–140s` apart). Warn and suggest timed batches if asked to exceed caps.
 
-## 6. Session Action Caps (`STRICT` Defaults)
-
-Keep automated activity well within human volume. If asked to exceed these caps, warn the user and propose timed batches:
-
-- **Likes / reactions / upvotes:** max `10–15` per session, spaced `8s – 28s`
-- **Follows / connection requests:** max `5–8` per session, spaced `25s – 75s`
-- **Comments / replies / DMs:** max `3–5` per session, spaced `45s – 140s`
-
-## 7. Hard Circuit Breaker (Immediate Human Handoff)
+## 6. Hard Circuit Breaker (Immediate Human Handoff)
 
 **Stop immediately** if any of the following appears:
 - CAPTCHA or human-verification challenge (reCAPTCHA, hCaptcha, Arkose, Cloudflare Turnstile)
 - "Verify you are human", "suspicious activity", "action blocked", or "try again later" banners
 - Unexpected 2FA/OTP prompts, forced logouts, or HTTP `429` / rate-limit notices
-- **Silent shadow-friction:** infinite loading spinners, buttons that silently ignore clicks, or unexpected redirects to `/login`
+- **Verified silent friction** (avoid false positives on normal SPA loading):
+  - **Spinners / loading bars:** Wait `8–12s` (or `2–3` DOM-state checks when `wait` returns early) before classifying a spinner as infinite/stuck.
+  - **Unresponsive buttons:** Run `1` quick check for cookie banners, modal overlays, `disabled` attributes, or inline validation errors before declaring silent friction.
+  - **Silent redirects:** Unexpected redirect to `/login` mid-session.
 
-**On stop:** Do **not** retry, refresh in a loop, or attempt to solve or bypass the challenge. Leave the tab untouched, report the exact URL and visible message to the user, and wait for manual takeover.
-
-## 8. Pre-Action Checklist
-
-Before every write or navigation call, verify: *(1) irregular decimal pause elapsed, (2) target comfortably in view, (3) chunked/slow typing applied, (4) within session caps, (5) no CAPTCHA, warning, or silent friction visible.*
+**On stop:** Do **not** retry, refresh in a loop, or attempt to solve or bypass the challenge. Leave the tab untouched, report the exact URL and visible state to the user, and wait for manual takeover.
 
 ## References
 
-- `references/platform-profiles.md` — `STRICT` / `MODERATE` / `RELAXED` timing tables, friction signals, and 4 high-risk anti-patterns.
+- `references/platform-profiles.md` — Authoritative `STRICT` / `MODERATE` / `RELAXED` timing tables, friction thresholds, and 4 high-risk anti-patterns.
 - `references/closed-agent-prompt.md` — Compact copy-paste prompt for closed/hosted agents (Meta Muse, Grok, ChatGPT, Claude.ai).
