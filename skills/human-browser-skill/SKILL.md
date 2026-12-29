@@ -46,7 +46,7 @@ Run the full 5-step cycle on **macro-actions** (page navigations, modal opens, s
   - **No native slow typing (LLM turns only):**
     - **Short text (`<= 120 chars` / 1–2 sentences):** Type in **a single shot**, then pause briefly before submitting—never split short text into 1–4 word LLM turns.
     - **Long prose (`> 120 chars`):** Chunk by **sentence or paragraph (max 2–3 chunks total)**.
-  - **Rich-text / `contenteditable` self-check:** After chunk 2, verify the exact combined text appears in order inside the **visible active editor** (beware hidden `.ql-editor` nodes). If overwritten, prepended, scrambled, duplicated, or unfocused, switch to single-shot input immediately.
+  - **Rich-text / `contenteditable` self-check:** After chunk 2, verify the exact combined text appears in order inside the **visible active editor** (beware hidden or off-screen editor instances). If overwritten, prepended, scrambled, duplicated, or unfocused, switch to single-shot input immediately.
   - **Exemptions:** Never chunk live-autocomplete / typeahead search boxes; single-shot paste is fine for URLs, emails, passwords, 2FA/order codes, and code snippets.
 - **Clicking & Scrolling:**
   - Coordinate tools: aim inside the **inner 60%** of the bounding box (never exact center); **never** split moves into multi-turn LLM waypoints (use waypoints only if the host accepts a queued path in 1 call).
