@@ -7,7 +7,7 @@
 > **Give any visual browser agent human-like pacing—zero-dependency `SKILL.md` for natural session velocity, round-trip efficiency, smart typing, and fast-fail human handoff.**
 
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-SKILL.md%20Spec-blue)](https://agentskills.io/specification)
-[![Version](https://img.shields.io/badge/Version-1.3.1-informational)](#whats-new-in-v13)
+[![Version](https://img.shields.io/badge/Version-1.3.1-informational)](#whats-new-in-v13-v131)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/Dependencies-Zero-brightgreen)](#why-a-pure-skill)
 
