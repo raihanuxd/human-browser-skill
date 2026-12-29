@@ -4,33 +4,32 @@
 
 # Human Browser Skill (`human-browser-skill`)
 
-> **Give any visual browser agent human-like pacing—zero-dependency `SKILL.md` for natural timing, chunked typing, organic scrolling, and safe human handoff.**
+> **Give any visual browser agent human-like pacing—zero-dependency `SKILL.md` for natural session velocity, smart typing, organic scrolling, and safe human handoff.**
 
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-SKILL.md%20Spec-blue)](https://agentskills.io/specification)
-[![Version](https://img.shields.io/badge/Version-1.2.0-informational)](#whats-new-in-v12)
+[![Version](https://img.shields.io/badge/Version-1.3.0-informational)](#whats-new-in-v13)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/Dependencies-Zero-brightgreen)](#why-a-pure-skill)
 
-AI browser agents move at machine speed: instant clicks, instant text dumps, zero reading pauses, and back-to-back loops. Whether an agent is controlling **your own logged-in browser** or its **built-in internal browser**, that robotic cadence triggers CAPTCHAs, rate-limit warnings, and account restrictions—especially on social platforms.
+AI browser agents move at machine speed: instant clicks, cold frame-1 searches, rapid-fire loops, and stubborn retries on error walls. Whether an agent is controlling **your own logged-in browser** or its **built-in internal browser**, that robotic cadence triggers CAPTCHAs, soft-blocks, and account restrictions—especially on social platforms.
 
-**Human Browser Skill** is a lightweight, zero-dependency Agent Skill (`SKILL.md`) that enforces a disciplined macro-action 5-step human loop, capability-adaptive timing, self-checked chunked typing, tiered session caps, and immediate human handoff whenever a CAPTCHA or verified friction signal appears.
+**Human Browser Skill** is a lightweight, zero-dependency Agent Skill (`SKILL.md`) focused on **where pure Markdown actually wins**: human session velocity, a scoped 5-step macro-action loop, probe-once adaptive timing, LLM-latency-aware typing, running session cap tallies, and immediate human handoff on CAPTCHAs, HTTP 503 soft-blocks, or verified friction.
 
 ---
 
-## What's New in `v1.2`
+## What's New in `v1.3`
 
 <p align="center">
-  <img src="assets/workflow-diagram.jpg" alt="The 5-Step Human Action Loop" width="100%" />
+  <img src="assets/workflow-diagram.jpg" alt="5-Step Human Action Loop" width="100%" />
 </p>
 
-Refined from live multi-site browser testing:
-- **Capability-Adaptive Timing:** Handles hosts that lack wall-clock `sleep(ms)` or exit `wait` immediately when `document.readyState === 'complete'`—no dead wait loops.
-- **Scoped 5-Step Loop:** Applies the full `OBSERVE → APPROACH → ACT → SETTLE → CHECK HEALTH` cycle to macro-actions and writes, while using lightweight pacing for consecutive fields inside an already-loaded form (eliminating step bloat).
-- **`STRICT (Read-Only)` vs. `STRICT (Write)`:** Read-only browsing on social/email/shopping sites uses `MODERATE` pacing without forcing a 15–30s warm-up.
-- **Smarter Friction Thresholds:** Waits `8–12s` (or `2–3` DOM checks) before flagging an SPA spinner as stuck, and checks once for overlays/disabled states before flagging an unresponsive button.
-- **Chunked Typing Self-Check & Exemptions:** Verifies text appended after chunk 2 (falling back cleanly on `clear=True` / React controlled inputs), exempts live-autocomplete search boxes, and drops counterproductive multi-turn LLM coordinate waypoints.
-- **Unified Numbers & Restored Closed-Agent Guardrails:** Zero range contradictions across files, plus `RELAXED` mode and mandatory payment/account-change confirmation rules restored in `closed-agent-prompt.md`.
-- **100% Pure Markdown (`instructions-only`):** Zero executable code to audit, zero dependencies, and ready for security-reviewed skill directories.
+Battle-tested across 7 real websites (Wikipedia, GitHub Trending, Reddit, YouTube, Amazon, Stack Overflow, Quill) plus form, SPA, and CAPTCHA sandboxes:
+- **LLM-Latency-Aware Typing:** Uses native slow typing (`60–145ms/char`) in 1 call when supported; otherwise types short text (`<= 120 chars`) in a single shot + pre-submit pause, and chunks long prose (`> 120 chars`) by sentence/paragraph (max 2–3 chunks)—eliminating robotic 1–4 word LLM freezes—with a stronger visible-editor `contenteditable` check.
+- **Probe-Once Adaptive Timing:** If any `wait` call returns in `<0.5s` when asked for `>=2s`, marks `wait` as non-blocking for the rest of the session and stops wasting steps on dead waits.
+- **Session Velocity & Running Cap Tallies:** Adds a `2–3` read-to-write ratio on `STRICT (Write)` sites, requires a lightweight running cap tally (`[tally: likes 2/12]`), scales `OBSERVE` pauses to content density, and requires at least 1 scroll/browse action before submitting a search on Cloudflare/rate-limited sites.
+- **Smarter Circuit Breaker:** Distinguishes passive auto-resolving JS checks (`5–8s` grace window) from interactive/stalled CAPTCHAs (matching `/nocaptcha`, `/challenge` URLs and challenge copy even when widgets fail to render), adds **HTTP 503 error-wall soft-blocks** (no fallback search bars), and adds a **post-submit DOM check** to prevent SPA stale-paint double-submits.
+- **Safe Hover & Overlay Policy:** Scopes hover to final action buttons/links (skipping autoplay media cards and dense mega-menus), ignores non-blocking banners, and hands off to the user on blocking cookie/consent/age/legal gates.
+- **New `TESTING.md`:** Added a 6-part regression test checklist covering forms, `contenteditable`, SPA transitions, autocomplete, passive JS checks, and CAPTCHA/503 stops.
 
 ---
 
@@ -40,20 +39,21 @@ Most "anti-bot" workarounds ask you to install patched browsers, manage CDP port
 
 - **Works on any browser:** Applies equally to your personal Chrome/Edge/Firefox session and an agent's built-in internal browser.
 - **Zero setup overhead:** No Docker containers, no browser swaps, no MCP daemons—just drop in `SKILL.md` (or paste the compact prompt for closed agents).
-- **Safe by design:** Built around respectful pacing, volume discipline, mandatory confirmation before payments or account changes, and **immediate human handoff** on CAPTCHAs, 2FA, or rate limits—never retry loops or bypass hacks.
+- **Safe by design:** Built around respectful session velocity, volume discipline, mandatory confirmation before payments or account changes, and **immediate human handoff** on CAPTCHAs, 503 soft-blocks, 2FA, or rate limits—never retry loops or bypass hacks.
 
 ### What a Pure `SKILL.md` Controls (and What It Doesn't)
 
 | Signal | Handled by `human-browser-skill`? | Notes |
 | --- | :---: | --- |
-| Inter-action speed & reading pauses | Depends on host wait primitive | Uses irregular decimals when `sleep(ms)` exists; falls back to varied integers or DOM-paced single steps when `wait` exits early on loaded pages |
-| Instant wall-of-text typing dumps | Yes | Native slow typing (`60–145ms/char`) or `1–4 word` bursts with chunk-2 append self-check (live-autocomplete boxes exempted) |
-| Teleporting straight to deep action URLs | Yes | Mandatory `15–30s` warm-up on `STRICT (Write)` tasks and visible UI navigation |
-| Instant `scrollTo` jumps | Yes | `2–4` uneven wheel chunks (`140–420px` or smallest available host scroll steps) |
-| High-volume bursts (likes, DMs, submits) | Yes | Tiered session caps via `references/platform-profiles.md` |
-| CAPTCHA / 2FA / verified friction loops | Yes | Hard circuit breaker + immediate handoff to the human (with SPA spinner thresholds to prevent false aborts) |
+| Session velocity, warm-ups & read-to-write ratio | Yes | Warm-up browsing, 1+ browse before protected searches, `2–3` reads per write, and running session cap tallies |
+| Inter-action pacing & reading pauses | Depends on host wait primitive | Uses blocking waits when supported; probes once and switches to DOM-paced sequential steps if `wait` exits early |
+| Typing cadence & rich-text safety | Yes | Single-call native slow typing, single-shot for short text (`<= 120 chars`), or max 2–3 sentence chunks for long prose with visible-editor self-check (live-autocomplete exempted) |
+| Organic scrolling & safe hover | Yes | `2–4` uneven steps using smallest host increments; hover scoped to final buttons/links (skips autoplay cards & mega-menus) |
+| CAPTCHA / 503 soft-block / SPA friction loops | Yes | Allows passive JS checks `5–8s` to auto-resolve; halts immediately on interactive/stalled CAPTCHAs, `/nocaptcha` pages, HTTP 503 walls, 2FA, or verified stuck spinners |
 | Low-level pointer curve inside a single native `click()` | Partial | Aims inside inner 60% of bounding boxes; single-call curved paths depend on host driver |
 | Browser fingerprint, datacenter IP, WebDriver flags & Bot User-Agent / Web Bot Auth headers | No | Controlled by your host browser/network—human pacing cannot override explicit bot headers or datacenter IP blocks |
+
+> **When you need a driver-level tool:** If you are running headless Playwright/Chromium from Python or Node and hitting immediate fingerprint or WebDriver blocks before any action runs, pair behavioral pacing with a real logged-in browser profile or a driver-level wrapper—a pure `SKILL.md` cannot patch browser headers or TLS fingerprints.
 
 ---
 
@@ -67,14 +67,15 @@ human-browser-skill/
 ├── README.md
 ├── LICENSE
 ├── CONTRIBUTING.md
+├── TESTING.md                                 # 6-part real-site regression test checklist
 ├── assets/
 │   ├── banner.jpg                             # Repository hero banner
 │   └── workflow-diagram.jpg                   # 5-Step Human Action Loop visual
 └── skills/
     └── human-browser-skill/
-        ├── SKILL.md                           # Core skill instructions (v1.2.0)
+        ├── SKILL.md                           # Core skill instructions (v1.3.0)
         └── references/
-            ├── platform-profiles.md           # STRICT/MODERATE/RELAXED tiers, friction thresholds & anti-patterns
+            ├── platform-profiles.md           # STRICT/MODERATE/RELAXED tiers, friction/503 table & anti-patterns
             └── closed-agent-prompt.md         # Copy-paste version for hosted/closed agents
 ```
 
@@ -116,10 +117,10 @@ Hosted agents that do not load local `SKILL.md` folders yet can use the ready-to
 
 ## Example Prompts to Trigger It
 
-Once installed, the skill activates automatically on browser tasks, or you can invoke it explicitly:
+Once installed, the skill activates automatically on multi-step browser tasks, or you can invoke it explicitly:
 
 - *"Use human-browser-skill to browse my LinkedIn feed, read 3 posts on AI agents, and draft replies—pause for my approval before posting."*
-- *"With human-browser-skill enabled, check my open orders on the store dashboard and stop if any login or verification screen appears."*
+- *"With human-browser-skill enabled, check my open orders on the store dashboard and stop if any login, 503 error wall, or verification screen appears."*
 - *"Run this QA walkthrough on our staging app using the RELAXED tier from human-browser-skill."*
 
 ---
@@ -130,9 +131,9 @@ This skill is designed to make legitimate personal workflows, accessibility auto
 
 ---
 
-## Contributing
+## Contributing & Testing
 
-Have a verified install path for another visual browser agent, or tested a better pacing profile? See [CONTRIBUTING.md](CONTRIBUTING.md) and open a PR!
+Have a verified install path for another visual browser agent, or tested a real-world edge case? See [CONTRIBUTING.md](CONTRIBUTING.md) and run the regression checks in [TESTING.md](TESTING.md) before opening a PR.
 
 ## License
 
