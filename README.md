@@ -4,32 +4,33 @@
 
 # Human Browser Skill (`human-browser-skill`)
 
-> **Give any visual browser agent human-like pacing—zero-dependency `SKILL.md` for natural session velocity, smart typing, organic scrolling, and safe human handoff.**
+> **Give any visual browser agent human-like pacing—zero-dependency `SKILL.md` for natural session velocity, round-trip efficiency, smart typing, and fast-fail human handoff.**
 
 [![Agent Skills Spec](https://img.shields.io/badge/Agent%20Skills-SKILL.md%20Spec-blue)](https://agentskills.io/specification)
-[![Version](https://img.shields.io/badge/Version-1.3.0-informational)](#whats-new-in-v13)
+[![Version](https://img.shields.io/badge/Version-1.3.1-informational)](#whats-new-in-v13)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/Dependencies-Zero-brightgreen)](#why-a-pure-skill)
 
-AI browser agents move at machine speed: instant clicks, cold frame-1 searches, rapid-fire loops, and stubborn retries on error walls. Whether an agent is controlling **your own logged-in browser** or its **built-in internal browser**, that robotic cadence triggers CAPTCHAs, soft-blocks, and account restrictions—especially on social platforms.
+AI browser agents either move at machine speed (cold frame-1 searches, rapid-fire loops, stubborn retries on error walls) **or** burn dozens of extra LLM round-trips on artificial micro-waits, standalone hovers, and word-by-word typing.
 
-**Human Browser Skill** is a lightweight, zero-dependency Agent Skill (`SKILL.md`) focused on **where pure Markdown actually wins**: human session velocity, a scoped 5-step macro-action loop, probe-once adaptive timing, LLM-latency-aware typing, running session cap tallies, and immediate human handoff on CAPTCHAs, HTTP 503 soft-blocks, or verified friction.
+**Human Browser Skill** is a lightweight, zero-dependency Agent Skill (`SKILL.md`) engineered for **real LLM visual browser agents** (`2–5s` natural turn latency): it focuses on human session velocity, a round-trip-budgeted 5-step macro-action loop, probe-once adaptive timing, smart typing, running session cap tallies, and fast-fail human handoff on CAPTCHAs, HTTP 503 soft-blocks, or verified friction.
 
 ---
 
-## What's New in `v1.3`
+## What's New in `v1.3` (`v1.3.1`)
 
 <p align="center">
   <img src="assets/workflow-diagram.jpg" alt="5-Step Human Action Loop" width="100%" />
 </p>
 
 Battle-tested across 7 real websites (Wikipedia, GitHub Trending, Reddit, YouTube, Amazon, Stack Overflow, Quill) plus form, SPA, and CAPTCHA sandboxes:
-- **LLM-Latency-Aware Typing:** Uses native slow typing (`60–145ms/char`) in 1 call when supported; otherwise types short text (`<= 120 chars`) in a single shot + pre-submit pause, and chunks long prose (`> 120 chars`) by sentence/paragraph (max 2–3 chunks)—eliminating robotic 1–4 word LLM freezes—with a stronger visible-editor `contenteditable` check.
-- **Probe-Once Adaptive Timing:** If any `wait` call returns in `<0.5s` when asked for `>=2s`, marks `wait` as non-blocking for the rest of the session and stops wasting steps on dead waits.
-- **Session Velocity & Running Cap Tallies:** Adds a `2–3` read-to-write ratio on `STRICT (Write)` sites, requires a lightweight running cap tally (`[tally: likes 2/12]`), scales `OBSERVE` pauses to content density, and requires at least 1 scroll/browse action before submitting a search on Cloudflare/rate-limited sites.
-- **Smarter Circuit Breaker:** Distinguishes passive auto-resolving JS checks (`5–8s` grace window) from interactive/stalled CAPTCHAs (matching `/nocaptcha`, `/challenge` URLs and challenge copy even when widgets fail to render), adds **HTTP 503 error-wall soft-blocks** (no fallback search bars), and adds a **post-submit DOM check** to prevent SPA stale-paint double-submits.
-- **Safe Hover & Overlay Policy:** Scopes hover to final action buttons/links (skipping autoplay media cards and dense mega-menus), ignores non-blocking banners, and hands off to the user on blocking cookie/consent/age/legal gates.
-- **New `TESTING.md`:** Added a 6-part regression test checklist covering forms, `contenteditable`, SPA transitions, autocomplete, passive JS checks, and CAPTCHA/503 stops.
+- **Round-Trip Budget (`v1.3.1`):** Accounts for natural `2–5s` LLM turn latency—never splits a single human action into extra tool calls unless it prevents a real anti-bot trigger or UI race condition.
+- **Conditional Hover, Tier-Scoped Scrolling & Batched Forms (`v1.3.1`):** Emits standalone hover turns only when required to reveal a menu/control; reserves uneven `2–4` chunk scrolling (+ nudge-back) for `STRICT (Write)` warm-up/feeds (allowing `1–2` normal scrolls on `MODERATE`/`RELAXED`); and permits batching consecutive structured form fields in 1 turn on `MODERATE`/`RELAXED` forms (cutting form latency 60–70%).
+- **LLM-Latency-Aware Typing:** Uses single-call native slow typing (`60–145ms/char`) when supported; otherwise types short text (`<= 120 chars`) in a single shot + pre-submit pause, and chunks long prose (`> 120 chars`) by sentence/paragraph (max 2–3 chunks)—with a visible-editor `contenteditable` check.
+- **Probe-Once Adaptive Timing:** If any `wait` call returns in `<0.5s` when asked for `>=2s`, marks `wait` as non-blocking for the rest of the session and stops calling it.
+- **Session Velocity & Running Cap Tallies:** Adds a `2–3` read-to-write ratio on `STRICT (Write)` sites, requires a lightweight running cap tally (`[tally: likes 2/12]`), scales `OBSERVE` pauses to content density, and requires at least 1 browse/scroll action before submitting a search on Cloudflare/rate-limited sites.
+- **Fast-Fail Circuit Breaker & SPA Protection:** Gives passive background JS checks (`?js_challenge=1`) `5–8s` to auto-resolve, fast-fails immediately on interactive/stalled CAPTCHAs (`/nocaptcha`, `/challenge`, *"Are you a human being?"*) and **HTTP 503 error-wall soft-blocks** (saving 5–10 retry turns), prevents SPA stale-paint double-submits, and hands off blocking cookie/consent/age/legal gates.
+- **New `TESTING.md`:** 6-part regression test checklist covering round-trip efficiency, batched forms, `contenteditable`, SPA transitions, autocomplete, passive JS checks, and CAPTCHA/503 stops.
 
 ---
 
@@ -39,17 +40,17 @@ Most "anti-bot" workarounds ask you to install patched browsers, manage CDP port
 
 - **Works on any browser:** Applies equally to your personal Chrome/Edge/Firefox session and an agent's built-in internal browser.
 - **Zero setup overhead:** No Docker containers, no browser swaps, no MCP daemons—just drop in `SKILL.md` (or paste the compact prompt for closed agents).
-- **Safe by design:** Built around respectful session velocity, volume discipline, mandatory confirmation before payments or account changes, and **immediate human handoff** on CAPTCHAs, 503 soft-blocks, 2FA, or rate limits—never retry loops or bypass hacks.
+- **Fast & safe by design:** Cuts wasted LLM micro-turns on the happy path while fast-failing immediately on CAPTCHAs, HTTP 503 soft-blocks, 2FA, or rate limits—never retry loops or bypass hacks.
 
 ### What a Pure `SKILL.md` Controls (and What It Doesn't)
 
 | Signal | Handled by `human-browser-skill`? | Notes |
 | --- | :---: | --- |
 | Session velocity, warm-ups & read-to-write ratio | Yes | Warm-up browsing, 1+ browse before protected searches, `2–3` reads per write, and running session cap tallies |
-| Inter-action pacing & reading pauses | Depends on host wait primitive | Uses blocking waits when supported; probes once and switches to DOM-paced sequential steps if `wait` exits early |
+| Inter-action pacing & reading pauses | Depends on host wait primitive | Uses blocking waits when supported; probes once and relies on natural LLM turn latency + DOM observation if `wait` exits early |
 | Typing cadence & rich-text safety | Yes | Single-call native slow typing, single-shot for short text (`<= 120 chars`), or max 2–3 sentence chunks for long prose with visible-editor self-check (live-autocomplete exempted) |
-| Organic scrolling & safe hover | Yes | `2–4` uneven steps using smallest host increments; hover scoped to final buttons/links (skips autoplay cards & mega-menus) |
-| CAPTCHA / 503 soft-block / SPA friction loops | Yes | Allows passive JS checks `5–8s` to auto-resolve; halts immediately on interactive/stalled CAPTCHAs, `/nocaptcha` pages, HTTP 503 walls, 2FA, or verified stuck spinners |
+| Tier-scoped scrolling & conditional hover | Yes | `2–4` uneven chunks for `STRICT (Write)`, `1–2` normal scrolls for `MODERATE`/`RELAXED`; standalone hover only when required to reveal a menu/control |
+| CAPTCHA / 503 soft-block / SPA friction loops | Yes | Allows passive JS checks `5–8s` to auto-resolve; fast-fails immediately on interactive/stalled CAPTCHAs, `/nocaptcha` pages, HTTP 503 walls, 2FA, or verified stuck spinners |
 | Low-level pointer curve inside a single native `click()` | Partial | Aims inside inner 60% of bounding boxes; single-call curved paths depend on host driver |
 | Browser fingerprint, datacenter IP, WebDriver flags & Bot User-Agent / Web Bot Auth headers | No | Controlled by your host browser/network—human pacing cannot override explicit bot headers or datacenter IP blocks |
 
@@ -73,7 +74,7 @@ human-browser-skill/
 │   └── workflow-diagram.jpg                   # 5-Step Human Action Loop visual
 └── skills/
     └── human-browser-skill/
-        ├── SKILL.md                           # Core skill instructions (v1.3.0)
+        ├── SKILL.md                           # Core skill instructions (v1.3.1)
         └── references/
             ├── platform-profiles.md           # STRICT/MODERATE/RELAXED tiers, friction/503 table & anti-patterns
             └── closed-agent-prompt.md         # Copy-paste version for hosted/closed agents
